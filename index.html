@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Christmas Magic for Boumbim</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* พื้นหลังหลักและการสั่นไหวเล็กน้อย */
+        #main-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: url('1000122314.jpg') no-repeat center center;
+            background-size: cover;
+            animation: backgroundSway 10s ease-in-out infinite;
+        }
+
+        @keyframes backgroundSway {
+            0%, 100% { transform: scale(1.0); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* ปุ่มควบคุม */
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #ff4d4d; color: white; }
+
+        /* กล่องของขวัญ */
+        #gift-box {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 80px;
+            cursor: pointer;
+            z-index: 50;
+        }
+
+        /* พลุชื่อ Boumbim */
+        #firework-text {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 100px;
+            color: #ffcc00;
+            text-shadow: 0 0 20px #fff, 0 0 40px #ffcc00;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .boom {
+            animation: fireworkEffect 2s forwards;
+        }
+
+        @keyframes fireworkEffect {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* หิมะ */
+        .snow {
+            position: absolute;
+            top: -10px;
+            color: white;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+
+        /* เพนกวินและแมว */
+        .animal {
+            position: absolute;
+            bottom: 50px;
+            font-size: 50px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="main-container">
+    <div id="gift-box" onclick="openGift()">🎁</div>
+    <div id="firework-text">Boumbim</div>
+    
+    <div id="penguin" class="animal">🐧</div>
+    <div id="cat" class="animal">🐱</div>
+
+    <div class="controls">
+        <button onclick="toggleSnow()">❄️ หิมะตก</button>
+        <button onclick="penguinWalk()">🐧 เพนกวินเดิน</button>
+        <button onclick="catNap()">🐱 แมวมานอน</button>
+        <button onclick="toggleMusic()">🎵 เล่นเพลง</button>
+    </div>
+</div>
+
+<audio id="bg-music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    // 1. เปิดกล่องของขวัญและพลุ
+    function openGift() {
+        const gift = document.getElementById('gift-box');
+        const text = document.getElementById('firework-text');
+        gift.style.display = 'none';
+        text.classList.add('boom');
+        setTimeout(() => {
+            text.classList.remove('boom');
+            gift.style.display = 'block';
+        }, 2000);
+    }
+
+    // 2. หิมะ
+    let snowing = false;
+    let snowInterval;
+    function toggleSnow() {
+        snowing = !snowing;
+        if (snowing) {
+            snowInterval = setInterval(() => {
+                const flake = document.createElement('div');
+                flake.innerHTML = '❄';
+                flake.className = 'snow';
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.animationDuration = Math.random() * 3 + 2 + 's';
+                flake.style.opacity = Math.random();
+                document.body.appendChild(flake);
+                setTimeout(() => flake.remove(), 5000);
+            }, 100);
+        } else {
+            clearInterval(snowInterval);
+        }
+    }
+
+    // 3. เพนกวินเดินผ่าน
+    function penguinWalk() {
+        const p = document.getElementById('penguin');
+        p.style.display = 'block';
+        p.style.left = '-100px';
+        let pos = -100;
+        const walk = setInterval(() => {
+            if (pos > window.innerWidth) {
+                clearInterval(walk);
+                p.style.display = 'none';
+            } else {
+                pos += 3;
+                p.style.left = pos + 'px';
+            }
+        }, 20);
+    }
+
+    // 4. แมวเดินมานอนข้างๆ
+    function catNap() {
+        const cat = document.getElementById('cat');
+        cat.style.display = 'block';
+        cat.style.left = '10%';
+        cat.style.transition = 'all 3s ease-in-out';
+        setTimeout(() => {
+            cat.style.left = '40%'; // เดินไปหาคนในรูป
+            cat.innerHTML = '🐈...zZ';
+        }, 100);
+    }
+
+    // 5. เปิดเพลง
+    function toggleMusic() {
+        const music = document.getElementById('bg-music');
+        if (music.paused) {
+            music.play();
+        } else {
+            music.pause();
+        }
+    }
+</script>
+
+</body>
+</html>
